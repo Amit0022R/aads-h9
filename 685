@@ -1,0 +1,46 @@
+
+class Solution {
+public:
+    vector<int> par;
+
+    int find(int x) {
+        return par[x] == x ? x : par[x] = find(par[x]);
+    }
+
+    bool unite(int u, int v) {
+        u = find(u);
+        v = find(v);
+
+        if (u == v) return false;
+
+        par[v] = u;
+        return true;
+    }
+
+    vector<int> findRedundantDirectedConnection(vector<vector<int>>& edges) {
+        int n = edges.size();
+        vector<int> p(n + 1), a, b;
+
+        for (auto &e : edges) {
+            int u = e[0], v = e[1];
+
+            if (p[v]) {
+                a = {p[v], v};
+                b = e;
+                e[1] = 0;
+            } else p[v] = u;
+        }
+
+        par.resize(n + 1);
+        iota(par.begin(), par.end(), 0);
+
+        for (auto &e : edges) {
+            if (!e[1]) continue;
+
+            if (!unite(e[0], e[1]))
+                return a.empty() ? e : a;
+        }
+
+        return b;
+    }
+};
